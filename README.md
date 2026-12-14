@@ -1,127 +1,66 @@
-<div align="center">
+# School Library
 
-<br/>
+A web app for running school libraries: books, loans, students and staff in one panel. Several schools can share one installation, each with its own data. The interface is in Turkish.
 
-# 📚 Kütüphane Yönetim Sistemi
+![Panel](https://i.imgur.com/yzpzLG8.png)
 
-**Kitaplar · Ödünç İşlemleri · Öğrenciler — Hepsi Tek Panelde**
+## What it does
 
-<br/>
+- **Books** · add and list books, assign shelves and barcodes, mark a book as lost
+- **Loans** · lend a book to a student, track due dates, extend, return
+- **Students** · search and manage student records
+- **School settings** · logo, default loan period, shelf labels, extension limit
+- **Activity log** · who did what, and when
+- **Platform admin** · manage schools and review applications sent from the public `/basvuru` form
 
-<table>
-  <tr>
-    <td width="33.33%" valign="top"><img src="https://i.imgur.com/yzpzLG8.png" alt="Önizleme 1" width="100%" /></td>
-    <td width="33.33%" valign="top"><img src="https://i.imgur.com/b00KBgV.png" alt="Önizleme 2" width="100%" /></td>
-    <td width="33.33%" valign="top"><img src="https://i.imgur.com/FKuvNvZ.png" alt="Önizleme 3" width="100%" /></td>
-  </tr>
-</table>
+## Roles
 
-</div>
+| Role | Access |
+|:--|:--|
+| `super_admin` | The whole platform, including schools and school applications |
+| `school_admin` | Everything in their own school, including settings and staff |
+| `staff` | Books, loans and students in their own school |
 
----
+API routes check the session and scope every query to the signed-in user's school.
 
-## ❓ Ne bu?
+## Stack
 
-**Kütüphane Yönetim Sistemi**, okul kütüphanelerinde kitap envanteri, ödünç verme / iade, öğrenci kayıtları ve temel raporlamayı tek bir web arayüzünde toplar.  
-Okul bazlı veri modeli, rol tabanlı erişim ve JWT ile oturum yönetimi içerir.
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · MongoDB with Mongoose · JWT sessions with `jose` · `bcryptjs` · Zod
 
----
+## Run locally
 
-## ✨ Öne Çıkan Özellikler
-
-- 📦 **Kitap yönetimi** — ekleme, liste, barkod / raf ataması, müsaitlik durumu, kayıp işaretleme  
-- 🔄 **Ödünç işlemleri** — öğrenci + kitap seçimi, süre takibi, uzatma ve iade  
-- 🧑‍🎓 **Öğrenciler** — hızlı arama, yönetim işlemleri
-- ⚙️ **Okul ayarları** — okul logosu, varsayılan ödünç günü, raf etiketleri, uzatma limiti vb
-- 📜 **Aktivite logları** — detaylı işlem geçmişi (kim, ne zaman, ne yaptı?)  
-- 👑 **Platform (super admin)** — okul yönetimi, okul başvurularının (`/basvuru` formu ile) incelenmesi ve değerlendirilmesi
-
----
-
-## 👥 Roller (Özet)
-
-| Rol | Panel erişimi |
-|:---|:---|
-| **super_admin** | Tüm platform; okul yönetimi ve okul başvuruları dahil herşeye erişebilir |
-| **school_admin** | Kendi okulunun tüm modüllerine + okul ayarları + görevliler modülüne erişebilir |
-| **staff** | Kitap / ödünç / öğrenci modüllerine erişebilir |
-
----
-
-## 💻 Kullanılan Teknolojiler
-
-```
-Next.js 15 · React 19 · TypeScript · Tailwind CSS 4 · MongoDB (Mongoose)
-jose (JWT) · bcryptjs · Zod · Framer Motion · Recharts · next-themes
-```
-
----
-
-## 🚀 Kurulum ve Çalıştırma
-
-**Gereksinimler:** Node.js 20+, çalışan bir MongoDB bağlantısı.
-
-1. Bağımlılıklar
+Requirements: Node.js 20+ and a MongoDB instance.
 
 ```bash
 npm install
-```
-
-2. Ortam değişkenleri — proje kökünde `.env`:
-
-| Değişken | Zorunlu | Açıklama |
-|:---|:---:|:---|
-| `MONGODB_URI` | ✓ | MongoDB connection string |
-| `JWT_SECRET` | ✓ | **En az 32 karakter** (HS256 imza) |
-| `SUPER_ADMIN_USERNAME` | | İlk kurulumda tek seferlik super admin oluşturmak için |
-| `SUPER_ADMIN_PASSWORD` | | Yukarıdaki kullanıcı ile birlikte |
-| `SUPER_ADMIN_EMAIL` | | İsteğe bağlı |
-
-3. Geliştirme sunucusu
-
-```bash
+cp .env.example .env
 npm run dev
 ```
 
-Varsayılan giriş: [`/giris`](http://localhost:3000/giris) · Ana sayfa `/` → `/giris` yönlendirmesi yapar.
+Then open [localhost:3000/giris](http://localhost:3000/giris).
 
-**Üretim**
+| Variable | Required | Notes |
+|:--|:--:|:--|
+| `MONGODB_URI` | yes | MongoDB connection string |
+| `JWT_SECRET` | yes | At least 32 characters |
+| `SUPER_ADMIN_USERNAME` | | Creates the first platform admin on first run |
+| `SUPER_ADMIN_PASSWORD` | | Used with the username above |
+| `SUPER_ADMIN_EMAIL` | | Optional |
 
-```bash
-npm run build
-npm start
-```
-
----
-
-## 🛠️ Temel Komutlar
-
-| Komut | |
-|:---|:---|
-| `npm run dev` | Geliştirme |
-| `npm run build` | Üretim derlemesi |
-| `npm start` | Üretim sunucusu |
-| `npm run lint` | ESLint |
-
----
-
-## 📂 Proje Yapısı
+## Project structure
 
 ```
 src/
-├── app/                 # App Router — sayfalar + route handlers
-│   ├── api/             # REST uçları (auth, books, loans, students, …)
-│   ├── giris/           # Oturum açma
-│   ├── basvuru/         # Okul başvuru formu (herkese açık)
-│   └── panel/           # Yetkili panel arayüzü
-├── components/          # Ortak UI (sidebar, tema, …)
-├── lib/                 # DB, auth, yardımcılar
-├── models/              # Mongoose şemaları
-└── middleware.ts        # /panel/* JWT doğrulama + rol kısıtları
+├── app/
+│   ├── api/       REST routes: auth, books, loans, students, staff, schools
+│   ├── giris/     sign in
+│   ├── basvuru/   public school application form
+│   └── panel/     admin panel
+├── lib/           auth, database connection, activity log
+├── models/        Mongoose models
+└── middleware.ts  protects /panel
 ```
 
----
+## Limits
 
-## 📞 İletişim
-
-Herhangi bir sorunuz, öneriniz veya projenin kurulumu/kullanımı hakkında yardıma ihtiyacınız olursa benimle [Instagram üzerinden](https://instagram.com/cinarxkn) iletişime geçebilirsiniz. 💬✨
+There are no automated tests yet. Tests for the loan rules (extension limit, lost books) come next.
